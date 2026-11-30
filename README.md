@@ -1,44 +1,66 @@
-# NADSEND — International Transfer Estimator
+# NADSEND
 
-A mobile-friendly, multilingual informational website for estimating international transfer amounts from France.
+NADSEND is currently two separate things:
+1. A multilingual informational estimator for international currency amounts.
+2. An early-stage ERC-20 token codebase, not yet deployed to any blockchain.
 
-## Current features
+## Website
 
-- Six interface languages: English, French, Arabic, Hindi, German and Dutch.
-- Country and destination-currency selector with search and fallback country data sources.
-- Indicative EUR reference-rate estimates using the Frankfurter API.
-- Optional fee and exchange-rate-margin scenarios.
-- Recent estimates and a small dashboard stored locally in the visitor's browser.
-- Responsive dark interface, gold NADSEND S coin mark, web app manifest and service-worker app-shell cache.
-- Privacy and terms page at `legal.html`.
-- Informational NADSEND digital-asset concept panel. The concept is not an issued or traded token.
+The static website is hosted at https://naddsalim.github.io/Xnova/ and supports English, French, Arabic, Hindi, German and Dutch. It estimates indicative reference exchange rates; it does not execute payments or transfers.
 
-## Important limitations
+## Token project status
 
-NADSEND is currently a static front-end estimator only. It does **not** create accounts, verify identities, connect bank accounts, accept cards, receive, hold, exchange or send money, or execute transfers. Local estimates are not payment records. Reference rates are not guaranteed customer quotes.
+- Token name: NADSEND
+- Proposed symbol: NAD (symbol availability and possible confusion with existing assets must be checked before public launch)
+- Fixed initial supply: 100,000,000 tokens
+- Decimals: 18
+- Minting: all tokens are minted once to the deploying wallet at deployment
+- Owner privileges: none
+- Transfer tax / blacklist: none
+- Contract source: `contracts/NadsendToken.sol`
+- Current deployment target: BNB Smart Chain testnet only
 
-A real money-transfer service would require an appropriately authorised provider/partner and a full review of applicable French/EU regulatory, AML/CFT, consumer-protection, data-protection and operational requirements before offering any financial service.
+**Important:** The token has NOT been deployed to mainnet, has no verified live contract address, no market price, no liquidity and no guaranteed buyers or returns. A token contract does not create demand or profit by itself. Do not advertise it as an investment or promise returns.
+
+## Build and test
+
+Requires Node.js 20 or later.
+
+```bash
+npm install
+npm test
+npm run compile
+```
+
+GitHub Actions runs the automated token tests when token-related files change. These checks are a starting point, not an independent security audit.
+
+## Testnet deployment
+
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env` on your own computer.
+3. Create a separate test wallet and set its private key in your local `.env`.
+4. Fund that test wallet with BNB testnet tokens from an official testnet faucet.
+5. Run `npm run deploy:testnet`.
+
+The deployment script deliberately refuses networks other than BNB Smart Chain testnet (chain ID 97). It does not deploy to mainnet.
+
+**Never send a private key, seed phrase or recovery phrase to anyone, including project collaborators or support. Never commit `.env` to GitHub.**
+
+## Mainnet launch gates
+
+A mainnet launch is not authorised or prepared by this repository. Before any real launch, the project needs:
+- Independent smart-contract security review and remediation.
+- A legal assessment for the target countries, including French/EU crypto-asset rules and any applicable authorisation/notification requirements.
+- A reviewed token allocation, disclosures, governance and operational plan.
+- A documented deployment procedure using a secure wallet and independently checked contract address.
+- A transparent liquidity and market plan; exchange listing is not automatic.
+
+Mainnet network fees vary with network conditions and token price. A deployment below €1 cannot be guaranteed. No funds should be spent unless the exact fee is checked at the time and the wallet owner explicitly approves the transaction.
+
+## Money-transfer service limitations
+
+The NADSEND website is only an estimator. It does not create accounts, verify identities, connect bank accounts, accept cards, receive, hold, exchange or send money, or execute transfers. A real money-transfer service would require appropriately authorised providers/partners and a full review of French/EU financial, AML/CFT, consumer-protection, data-protection and operational requirements.
 
 ## Privacy and legal status
 
-The prototype stores language preference and recent estimate data in browser local storage. The privacy/terms page explains the current prototype behavior. Before any commercial public launch, complete the publisher identity, business address, contact details, hosting details and other mandatory legal notices, and obtain an appropriate legal review. No customer support or complaints channel is configured.
-
-## Deployment
-
-The site is hosted as a static GitHub Pages project from this repository. Updates are published through GitHub Actions. The live project URL is:
-
-https://naddsalim.github.io/Xnova/
-
-The site currently uses the GitHub Pages address; no custom domain is configured.
-
-## Digital asset concept
-
-The NADSEND coin panel is a visual concept only. The displayed proposed maximum supply is illustrative, not an actual issuance or token contract. There is no market price, purchase flow or trading functionality.
-
-## Project files
-
-- `index.html` — main website and estimator
-- `legal.html` — prototype privacy notice and terms
-- `manifest.json` — installable web app metadata
-- `icon.svg` — gold NADSEND S icon
-- `sw.js` — service worker and cache configuration
+The website prototype stores language preference and recent estimates in browser local storage. Before a commercial public launch, complete publisher identity, business address, contact details, hosting details and other mandatory legal notices, and obtain an appropriate legal review.
