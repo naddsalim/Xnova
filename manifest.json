@@ -1,6 +1,6 @@
 {
-  "name": "XNOVA International Transfer Estimator",
-  "short_name": "XNOVA",
+  "name": "NADSEND International Transfer Estimator",
+  "short_name": "NADSEND",
   "description": "Estimate international transfer amounts from France",
   "start_url": "./",
   "scope": "./",
