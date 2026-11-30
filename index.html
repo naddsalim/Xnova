@@ -113,10 +113,13 @@
       const cached=localStorage.getItem('xnova_world_countries');
       let countries=cached?JSON.parse(cached):null;
       if(!Array.isArray(countries)||countries.length<200){
-        const response=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,currencies,translations',{headers:{Accept:'application/json'}});
-        if(!response.ok)throw new Error('Country list unavailable');
-        countries=await response.json();
-        if(!Array.isArray(countries)||countries.length<200)throw new Error('Incomplete country list');
+        let loaded=false;
+        const sources=[
+          async()=>{const response=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,currencies,translations',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('REST Countries unavailable');return await response.json();},
+          async()=>{const response=await fetch('https://countriesnow.space/api/v0.1/countries/currency',{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('CountriesNow unavailable');const payload=await response.json();if(!Array.isArray(payload.data))throw new Error('Invalid fallback data');return payload.data.map(item=>({name:{common:item.country},cca2:'',currencies:item.currency?{[item.currency]:{name:item.currency}}:{},translations:{}}));}
+        ];
+        for(const load of sources){try{const result=await load();if(Array.isArray(result)&&result.length>=200){countries=result;loaded=true;break;}}catch(error){}}
+        if(!loaded)throw new Error('Country list unavailable');
         localStorage.setItem('xnova_world_countries',JSON.stringify(countries));
       }
       allCountryOptions=countries.map(country=>{
@@ -132,7 +135,7 @@
       $('countrySearchLabel').textContent=({en:'Search country or currency',fr:'Rechercher un pays ou une devise',ar:'ابحث عن دولة أو عملة',hi:'देश या मुद्रा खोजें',de:'Land oder Währung suchen',nl:'Zoek land of valuta'})[lang]||'Search';
       renderCountryOptions();
     }catch(error){
-      $('countryCount').textContent='Could not load all destinations. Check your internet connection.';
+      $('countryCount').textContent=({en:'Could not load countries. Check your connection and reload.',fr:'Impossible de charger les pays. Vérifiez la connexion et actualisez.',ar:'تعذّر تحميل البلدان. تحقق من الإنترنت ثم أعد تحميل الصفحة.',hi:'देश लोड नहीं हुए। इंटरनेट जाँचें और पृष्ठ फिर लोड करें।',de:'Länder konnten nicht geladen werden. Verbindung prüfen und neu laden.',nl:'Landen konden niet worden geladen. Controleer je verbinding en laad opnieuw.'})[lang]||'Could not load countries.';
     }
   }
   $('countrySearch').addEventListener('input',renderCountryOptions);
