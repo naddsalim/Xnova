@@ -1,0 +1,11 @@
+{
+  "name": "XNOVA International Transfer Estimator",
+  "short_name": "XNOVA",
+  "description": "Estimate international transfer amounts from France",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#081426",
+  "lang": "en"
+}
