@@ -1,31 +1,44 @@
-# XNOVA MVP v0.4 — English / French
+# NADSEND — International Transfer Estimator
 
-Mobile-friendly progressive web app for estimating international transfer amounts from France.
+A mobile-friendly, multilingual informational website for estimating international transfer amounts from France.
 
-## Included
-- English/French interface with saved language preference.
-- Reference exchange rates from the Frankfurter API.
-- Fee and exchange-rate-margin scenarios.
-- Five recent estimates stored locally in the browser.
-- Responsive layout and offline app-shell caching.
-- Bilingual privacy notice and terms page (`legal.html`).
-- No account, identity, bank-card, credential or recipient details are collected.
+## Current features
 
-## Run locally
-Open `index.html` in a modern browser. Rate lookups need internet. For PWA/service-worker testing, serve the folder over HTTPS or localhost.
+- Six interface languages: English, French, Arabic, Hindi, German and Dutch.
+- Country and destination-currency selector with search and fallback country data sources.
+- Indicative EUR reference-rate estimates using the Frankfurter API.
+- Optional fee and exchange-rate-margin scenarios.
+- Recent estimates and a small dashboard stored locally in the visitor's browser.
+- Responsive dark interface, gold NADSEND S coin mark, web app manifest and service-worker app-shell cache.
+- Privacy and terms page at `legal.html`.
+- Informational NADSEND digital-asset concept panel. The concept is not an issued or traded token.
 
-## Free static deployment (GitHub Pages)
-1. Create a GitHub account and a new public repository named `xnova-mvp` (or another name you control).
-2. Upload the **contents** of this folder to the repository root: `index.html`, `legal.html`, `manifest.json`, and `sw.js`.
-3. In repository Settings → Pages, choose deploy from the `main` branch and `/ (root)`.
-4. Wait for the Pages deployment to complete, then open its HTTPS URL.
-5. On Android Chrome, use the browser menu → Install app / Add to Home screen.
+## Important limitations
 
-## Before public launch
-- Replace the incomplete publisher details in `legal.html` with the real legal name, address, contact email and hosting provider. Obtain French legal review for the applicable website notices and GDPR obligations.
-- This app is an informational estimator only. It does not provide payment or money-transfer services. Do not accept, hold, exchange or send customer funds. A real service requires the appropriate regulatory status and/or an appropriately authorised partner, plus compliance, AML/CFT, safeguarding, complaints and operational arrangements as applicable.
-- Reference rates are not customer quotes. The rate provider, hosting provider and their privacy terms should be reviewed before launch.
-- This repository is a static front-end; it has no backend, user accounts, payments, KYC, transaction execution, customer support or admin dashboard.
+NADSEND is currently a static front-end estimator only. It does **not** create accounts, verify identities, connect bank accounts, accept cards, receive, hold, exchange or send money, or execute transfers. Local estimates are not payment records. Reference rates are not guaranteed customer quotes.
 
-## Version
-`0.4.0` — bilingual legal information page and updated offline cache.
+A real money-transfer service would require an appropriately authorised provider/partner and a full review of applicable French/EU regulatory, AML/CFT, consumer-protection, data-protection and operational requirements before offering any financial service.
+
+## Privacy and legal status
+
+The prototype stores language preference and recent estimate data in browser local storage. The privacy/terms page explains the current prototype behavior. Before any commercial public launch, complete the publisher identity, business address, contact details, hosting details and other mandatory legal notices, and obtain an appropriate legal review. No customer support or complaints channel is configured.
+
+## Deployment
+
+The site is hosted as a static GitHub Pages project from this repository. Updates are published through GitHub Actions. The live project URL is:
+
+https://naddsalim.github.io/Xnova/
+
+The site currently uses the GitHub Pages address; no custom domain is configured.
+
+## Digital asset concept
+
+The NADSEND coin panel is a visual concept only. The displayed proposed maximum supply is illustrative, not an actual issuance or token contract. There is no market price, purchase flow or trading functionality.
+
+## Project files
+
+- `index.html` — main website and estimator
+- `legal.html` — prototype privacy notice and terms
+- `manifest.json` — installable web app metadata
+- `icon.svg` — gold NADSEND S icon
+- `sw.js` — service worker and cache configuration
