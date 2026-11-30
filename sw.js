@@ -1,4 +1,4 @@
-const CACHE = "xnova-mvp-v0-10";
+const CACHE = "nadsend-mvp-v0-11";
 const FILES = ["./", "./index.html", "./manifest.json", "./legal.html"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
