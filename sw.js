@@ -1,4 +1,4 @@
-const CACHE = "nadsend-mvp-v0-19";
+const CACHE = "nadsend-mvp-v0-20";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./legal.html"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
