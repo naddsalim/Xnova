@@ -36,7 +36,7 @@
   <section class="layout">
     <div class="card"><h2 data-i18n="estimator">Transfer estimator</h2>
       <div class="field"><label for="amount" data-i18n="send">You send (EUR)</label><input id="amount" type="number" min="1" max="100000" step="0.01" value="100" inputmode="decimal"></div>
-      <div class="pair"><div class="field"><label for="to" data-i18n="recipientCurrency">Recipient currency</label><select id="to">
+      <div class="pair"><div class="field"><label for="countrySearch" data-i18n="searchCountry">Search country or currency</label><input id="countrySearch" type="search" placeholder="Type a country or currency…" autocomplete="off"><small id="countryCount" class="muted">Loading destinations…</small></div><div class="field"><label for="to" data-i18n="recipientCurrency">Recipient currency</label><select id="to">
         <option value="MAD" data-country-en="Morocco" data-country-fr="Maroc">Morocco · MAD</option><option value="USD" data-country-en="United States" data-country-fr="États-Unis">United States · USD</option><option value="GBP" data-country-en="United Kingdom" data-country-fr="Royaume-Uni">United Kingdom · GBP</option><option value="CHF" data-country-en="Switzerland" data-country-fr="Suisse">Switzerland · CHF</option><option value="CAD" data-country-en="Canada" data-country-fr="Canada">Canada · CAD</option><option value="INR" data-country-en="India" data-country-fr="Inde">India · INR</option><option value="PHP" data-country-en="Philippines" data-country-fr="Philippines">Philippines · PHP</option><option value="TRY" data-country-en="Türkiye" data-country-fr="Turquie">Türkiye · TRY</option><option value="BRL" data-country-en="Brazil" data-country-fr="Brésil">Brazil · BRL</option><option value="AUD" data-country-en="Australia" data-country-fr="Australie">Australia · AUD</option><option value="JPY" data-country-en="Japan" data-country-fr="Japon">Japan · JPY</option><option value="CNY" data-country-en="China" data-country-fr="Chine">China · CNY</option><option value="SEK" data-country-en="Sweden" data-country-fr="Suède">Sweden · SEK</option><option value="NOK" data-country-en="Norway" data-country-fr="Norvège">Norway · NOK</option><option value="PLN" data-country-en="Poland" data-country-fr="Pologne">Poland · PLN</option><option value="ZAR" data-country-en="South Africa" data-country-fr="Afrique du Sud">South Africa · ZAR</option><option value="MXN" data-country-en="Mexico" data-country-fr="Mexique">Mexico · MXN</option><option value="SGD" data-country-en="Singapore" data-country-fr="Singapour">Singapore · SGD</option><option value="NZD" data-country-en="New Zealand" data-country-fr="Nouvelle-Zélande">New Zealand · NZD</option>
       </select></div><div class="field"><label for="fee" data-i18n="fee">Transfer fee (EUR)</label><input id="fee" type="number" min="0" max="10000" step="0.01" value="0" inputmode="decimal"></div></div>
       <div class="field"><label for="margin" data-i18n="margin">Estimated exchange-rate margin (%)</label><input id="margin" type="number" min="0" max="30" step="0.1" value="0" inputmode="decimal"><div class="muted" data-i18n="marginHint">Optional scenario only. Enter a provider's quoted margin if known.</div></div>
@@ -85,52 +85,58 @@
   function renderDashboard(){const items=readHistory();$('dashTotal').textContent=String(items.length);$('dashCurrencies').textContent=String(new Set(items.map(x=>x.currency)).size);$('dashLatest').textContent=items.length?money(items[0].received,items[0].currency):'—';}
   function renderHistory(){renderDashboard();const items=readHistory(),root=$('historyList');root.replaceChildren();if(!items.length){const p=document.createElement('p');p.className='muted';p.textContent=t('emptyHistory');root.append(p);return;}items.forEach(item=>{const row=document.createElement('div');row.className='history-item';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=`${money(item.received,item.currency)} ${t('received')}`;const small=document.createElement('small');small.textContent=`${money(item.amount,'EUR')} ${t('sent')} · ${item.currency} · ${item.date}`;info.append(strong,small);const reuse=document.createElement('button');reuse.type='button';reuse.className='secondary';reuse.textContent=t('reuse');reuse.addEventListener('click',()=>{amountEl.value=item.amount;toEl.value=item.currency;feeEl.value=item.fee;marginEl.value=item.margin;calculate()});row.append(info,reuse);root.append(row)})}
   function renderCurrentResult(){ $('received').textContent=money(lastReceived,toEl.value); $('rate').textContent=`${t('reference')}: 1 EUR = ${lastRate.toFixed(6)} ${toEl.value} · ${t('rateDate')}: ${lastDate} · ${t('fee')}: ${money(lastFee,'EUR')} · ${t('marginScenario')}: ${lastMargin.toFixed(1)}%`; }
+  let allCountryOptions=[];
+  function renderCountryOptions(){
+    const query=($('countrySearch').value||'').trim().toLocaleLowerCase(lang);
+    const filtered=allCountryOptions.filter(item=>(item.name+' '+item.currency+' '+item.code).toLocaleLowerCase(lang).includes(query));
+    const fragment=document.createDocumentFragment();
+    filtered.forEach(item=>{
+      const option=document.createElement('option');
+      option.value=item.currency||'XXX';
+      option.textContent=item.name+' · '+(item.currency||'No currency data');
+      option.dataset.countryCode=item.code;
+      option.disabled=!item.currency;
+      fragment.appendChild(option);
+    });
+    toEl.replaceChildren(fragment);
+    $('countryCount').textContent=filtered.length+' / '+allCountryOptions.length+' destinations';
+    if(filtered.length){
+      const selected=filtered.find(item=>item.currency===selectedCountryCurrency);
+      toEl.value=selected?selected.currency:filtered[0].currency||'XXX';
+    }
+  }
+  let selectedCountryCurrency=toEl.value||'MAD';
   async function populateAllCountries(){
-    const current=toEl.value||'MAD';
     const languageMap={en:'eng',fr:'fra',ar:'ara',hi:'hin',de:'deu',nl:'nld'};
     const language=languageMap[lang]||'eng';
     try{
-      const countrySources=[
-        'https://pw-d20261017a29.plainwork-apps.workers.dev/v3.1/all?fields=name,cca2,currencies,translations',
-        'https://restcountries.com/v3.1/all?fields=name,cca2,currencies,translations'
-      ];
-      let countries=null;
-      for(const source of countrySources){
-        try{
-          const response=await fetch(source,{headers:{Accept:'application/json'}});
-          if(!response.ok)continue;
-          const data=await response.json();
-          if(Array.isArray(data)&&data.length>100){countries=data;break;}
-        }catch(error){}
+      const cached=localStorage.getItem('xnova_world_countries');
+      let countries=cached?JSON.parse(cached):null;
+      if(!Array.isArray(countries)||countries.length<200){
+        const response=await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,currencies,translations',{headers:{Accept:'application/json'}});
+        if(!response.ok)throw new Error('Country list unavailable');
+        countries=await response.json();
+        if(!Array.isArray(countries)||countries.length<200)throw new Error('Incomplete country list');
+        localStorage.setItem('xnova_world_countries',JSON.stringify(countries));
       }
-      if(!countries)throw new Error('Country list unavailable');
-      const entries=countries.map(country=>{
+      allCountryOptions=countries.map(country=>{
         const currencyData=country.currencies||{};
         const codes=Object.keys(currencyData);
         const currency=codes[0]||'';
         const translated=country.translations&&country.translations[language];
         const name=(language==='eng'?country.name?.common:(translated?.common||country.name?.common))||country.cca2;
         return {name,currency,code:country.cca2};
-      }).filter(item=>item.name&&item.currency);
-      entries.sort((a,b)=>a.name.localeCompare(b.name,lang));
-      const fragment=document.createDocumentFragment();
-      entries.forEach(item=>{
-        const option=document.createElement('option');
-        option.value=item.currency;
-        option.textContent=item.name+' · '+item.currency;
-        option.dataset.countryCode=item.code;
-        option.dataset.countryEn=item.name;
-        fragment.appendChild(option);
-      });
-      toEl.replaceChildren(fragment);
-      const matching=[...toEl.options].find(option=>option.value===current);
-      if(matching)toEl.value=current;
-      else toEl.selectedIndex=0;
+      }).filter(item=>item.name).sort((a,b)=>a.name.localeCompare(b.name,lang));
+      renderCountryOptions();
+      $('countrySearch').placeholder=({en:'Type a country or currency…',fr:'Saisir un pays ou une devise…',ar:'اكتب اسم الدولة أو العملة…',hi:'देश या मुद्रा लिखें…',de:'Land oder Währung eingeben…',nl:'Land of valuta invoeren…'})[lang]||'Search…';
+      $('countryCount').textContent=allCountryOptions.length+' destinations loaded';
     }catch(error){
-      $('status').textContent='Could not load the complete country list. The original destination list remains available.';
+      $('countryCount').textContent='Could not load all destinations. Check your internet connection.';
     }
   }
+  $('countrySearch').addEventListener('input',renderCountryOptions);
   languageEl.addEventListener('change',()=>{lang=languageEl.value;localStorage.setItem('xnova_language',lang);applyLanguage();populateAllCountries();});
+  toEl.addEventListener('change',()=>{selectedCountryCurrency=toEl.value;});
   async function calculate(){
     const amount=Number(amountEl.value),fee=Number(feeEl.value),margin=Number(marginEl.value),currency=toEl.value;
     if(!Number.isFinite(amount)||amount<=0||amount>100000||!Number.isFinite(fee)||fee<0||fee>=amount||!Number.isFinite(margin)||margin<0||margin>30){$('status').textContent=t('checkInputs');$('received').textContent='—';return;}
