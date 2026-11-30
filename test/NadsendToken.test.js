@@ -21,7 +21,7 @@ describe("NadsendToken", function () {
     const supply = ethers.parseUnits("100000000", 18);
     expect(await token.totalSupply()).to.equal(supply);
     expect(await token.balanceOf(owner.address)).to.equal(supply);
-    expect(await token.decimals()).to.equal(18);
+    expect(await token.decimals()).to.equal(18n);
   });
 
   it("supports ordinary ERC-20 transfers", async function () {
